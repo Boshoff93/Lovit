@@ -491,17 +491,15 @@ const MusicVideoPlayer: React.FC = () => {
           setEditedMetadata(response.data.socialMetadata);
           setHookText(response.data.socialMetadata.hook || '');
         }
-        // Load all previously generated thumbnails
-        if (response.data.generatedThumbnails && response.data.generatedThumbnails.length > 0) {
-          const thumbnailUrls = response.data.generatedThumbnails.map((t: { url: string }) => t.url);
-          setGeneratedThumbnails(thumbnailUrls);
-
-          // Always auto-select first AI generated thumbnail
-          setSocialThumbnailUrl(thumbnailUrls[0]);
-          setSelectedThumbnailUrl(thumbnailUrls[0]);
-        } else if (response.data.socialThumbnailUrl) {
-          setSocialThumbnailUrl(response.data.socialThumbnailUrl);
-          setSelectedThumbnailUrl(response.data.socialThumbnailUrl);
+        // A saved custom cover takes precedence over older generated options.
+        const thumbnailUrls: string[] = (response.data.generatedThumbnails || [])
+          .map((item: { url: string }) => item.url).filter(Boolean);
+        const saved = response.data.socialThumbnailUrl;
+        const artwork = saved ? [saved, ...thumbnailUrls.filter(url => url !== saved)] : thumbnailUrls;
+        setGeneratedThumbnails(artwork);
+        if (artwork.length) {
+          setSocialThumbnailUrl(artwork[0]);
+          setSelectedThumbnailUrl(artwork[0]);
         }
       } catch {
         // No existing metadata
@@ -2393,7 +2391,7 @@ const MusicVideoPlayer: React.FC = () => {
               
               // Add AI generated thumbnails
               generatedThumbnails.forEach((url, idx) => {
-                thumbnailOptions.push({ url, label: `AI #${idx + 1}`, type: 'ai' });
+                thumbnailOptions.push({ url, label: `Cover #${idx + 1}`, type: 'ai' });
               });
               
               // Add custom uploaded thumbnails (up to 3 persisted)
@@ -3728,8 +3726,8 @@ const MusicVideoPlayer: React.FC = () => {
             {/* Cover behavior differs by publishing API. */}
             {selectedPlatforms.length > 0 && !isUploading && !Object.values(uploadProgress).some(s => s === 'success' || s === 'error') && (
               <Alert severity="info" sx={{ mt: 2, borderRadius: '10px', '& .MuiAlert-message': { fontSize: '0.85rem' } }}>
-                Your video starts immediately. We send the cover separately where supported.
-                {selectedPlatforms.includes('tiktok') && ' TikTok uses a frame from your video.'}
+                We send artwork separately where supported. Without artwork, we use the first video frame.
+                {selectedPlatforms.includes('tiktok') && ' TikTok shows your custom cover for the first 0.1 seconds.'}
               </Alert>
             )}
 

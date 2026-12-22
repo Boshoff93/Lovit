@@ -313,6 +313,9 @@ export default function PostComposerPage() {
                   }}
                 />
               </label>
+              <small>
+                Without artwork, we use the first video frame. Only TikTok shows a custom cover for the first 0.1 seconds.
+              </small>
               {thumbnail && (
                 <img
                   className="gd-thumbnail-preview"
