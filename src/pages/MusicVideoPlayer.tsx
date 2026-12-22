@@ -3725,10 +3725,11 @@ const MusicVideoPlayer: React.FC = () => {
               </Box>
             )}
 
-            {/* YouTube Shorts thumbnail note */}
-            {selectedPlatforms.includes('youtube') && videoData?.aspectRatio === 'portrait' && !isUploading && !Object.values(uploadProgress).some(s => s === 'success' || s === 'error') && (
+            {/* Cover behavior differs by publishing API. */}
+            {selectedPlatforms.length > 0 && !isUploading && !Object.values(uploadProgress).some(s => s === 'success' || s === 'error') && (
               <Alert severity="info" sx={{ mt: 2, borderRadius: '10px', '& .MuiAlert-message': { fontSize: '0.85rem' } }}>
-                <strong>YouTube Shorts:</strong> Your thumbnail is added as the first frame. To set it as the cover, edit the Short in the YouTube mobile app and scroll to select the first frame.
+                Your video starts immediately. We send the cover separately where supported.
+                {selectedPlatforms.includes('tiktok') && ' TikTok uses a frame from your video.'}
               </Alert>
             )}
 
