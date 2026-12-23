@@ -42,6 +42,7 @@ export default function PostComposerPage() {
   const [videoId, setVideoId] = useState(params.get("videoId") || "");
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
+  const [threadsAi, setThreadsAi] = useState(false);
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [thumbnail, setThumbnail] = useState("");
@@ -62,6 +63,8 @@ export default function PostComposerPage() {
   const selected = (accounts.data?.accounts || []).filter((a) =>
     targets.includes(a.accountId),
   );
+  const hasThreads = selected.some(a => a.platform === "threads");
+  const threadsLength = Array.from(description.trim() || title.trim()).length;
   const hasTikTok = selected.some((a) => a.platform === "tiktok");
   useEffect(() => {
     let cancelled = false;
@@ -88,6 +91,10 @@ export default function PostComposerPage() {
     setError("");
     if (!hasPublishingAccess(subscription)) {
       setPaywall(true);
+      return;
+    }
+    if (hasThreads && threadsLength > 500) {
+      setError("Shorten the Threads caption to 500 characters or fewer.");
       return;
     }
     if (!title.trim() || !selected.length || (!videoId && !file)) {
@@ -146,6 +153,7 @@ export default function PostComposerPage() {
         platform: a.platform,
         accountId: a.accountId,
         accountName: a.accountName || a.username,
+        ...(a.platform === "threads" && { madeWithAi: threadsAi }),
       }));
       submitting = true;
       if (mode === "schedule") {
@@ -167,6 +175,7 @@ export default function PostComposerPage() {
       } else {
         await videosApi.batchSocialUpload(userId, id, {
           platforms,
+          ...(hasThreads && { title: title.trim(), description }),
           tiktokSettings,
         });
         setAcceptedId(id);
@@ -280,6 +289,8 @@ export default function PostComposerPage() {
               />
               <TextField
                 label="Caption / description"
+                error={hasThreads && threadsLength > 500}
+                helperText={hasThreads ? 'Threads uses your caption or, if blank, your title. ' + threadsLength + '/500' : undefined}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 multiline
@@ -360,6 +371,12 @@ export default function PostComposerPage() {
                     Manage connected accounts ↗
                   </Link>
                 </>
+              )}
+              {hasThreads && (
+                <FormControlLabel
+                  control={<Checkbox checked={threadsAi} onChange={e => setThreadsAi(e.target.checked)} disabled={busy} />}
+                  label="Label this video as AI-generated on Threads"
+                />
               )}
               {hasTikTok && (
                 <div className="gd-form">

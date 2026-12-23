@@ -359,7 +359,7 @@ export const apiSlice = createApi({
       providesTags: ['SocialConnections', 'TikTokSummary', 'YouTubeSummary'],
     }),
     getSocialAccounts: builder.query<
-      { accounts: Array<{ accountId: string; platform: string; accountName?: string; username?: string; avatarUrl?: string; connectedAt?: string }> },
+      { threadsEnabled?: boolean; accounts: Array<{ accountId: string; platform: string; accountName?: string; username?: string; avatarUrl?: string; connectedAt?: string }> },
       { userId: string }
     >({
       query: ({ userId }) => `/api/gruvi/social-accounts?userId=${userId}`,

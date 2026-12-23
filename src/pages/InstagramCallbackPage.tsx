@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { CheckCircleOutline, ErrorOutline } from '@mui/icons-material';
-import { instagramApi } from '../services/api';
+import { instagramApi, threadsApi } from '../services/api';
 
 /** The signed analytics state is verified on the backend. Client decoding is only for routing and labels. */
-export default function InstagramCallbackPage() {
+export default function InstagramCallbackPage({ threads = false }: { threads?: boolean }) {
   const [status, setStatus] = useState<'processing' | 'success' | 'error'>('processing');
-  const [platform, setPlatform] = useState<'instagram' | 'facebook'>('instagram');
+  const [platform, setPlatform] = useState<'instagram' | 'facebook' | 'threads'>(threads ? 'threads' : 'instagram');
   const [analytics, setAnalytics] = useState(false);
   const [message, setMessage] = useState('Checking your Meta authorization.');
   const [errorCode, setErrorCode] = useState('');
@@ -18,8 +18,8 @@ export default function InstagramCallbackPage() {
       const params = new URLSearchParams(window.location.search);
       window.history.replaceState(null, '', window.location.pathname);
       const code = params.get('code'), state = params.get('state');
-      let selectedPlatform: 'instagram' | 'facebook' = 'instagram', isAnalytics = false;
-      try {
+      let selectedPlatform: 'instagram' | 'facebook' | 'threads' = threads ? 'threads' : 'instagram', isAnalytics = false;
+      if (!threads) try {
         const metadata = JSON.parse(atob(state || ''));
         selectedPlatform = metadata.platform === 'facebook' ? 'facebook' : 'instagram';
         isAnalytics = metadata.analytics === true;
@@ -29,19 +29,23 @@ export default function InstagramCallbackPage() {
         setStatus('error'); setMessage(params.get('error') === 'access_denied' ? 'Meta authorization was cancelled. Your existing connection has been kept.' : 'Authorization could not be completed. Return to Gruvi and start again.'); return;
       }
       try {
-        const response = isAnalytics ? await instagramApi.handleAnalyticsCallback(code, state) : await instagramApi.handleCallback(code, state);
+        const response = threads ? await threadsApi.handleCallback(code, state) : isAnalytics ? await instagramApi.handleAnalyticsCallback(code, state) : await instagramApi.handleCallback(code, state);
         if (!response.data.success) throw Error('Connection was not confirmed.');
         const responsePlatform = response.data.platform === 'facebook' ? 'facebook' : selectedPlatform;
         setPlatform(responsePlatform); setStatus('success');
         setMessage(response.data.analytics ? 'Analytics access has been updated. Opening your dashboard.' : 'Your account is connected. Opening Connected accounts.');
-        setTimeout(() => { window.location.assign(response.data.analytics ? '/analytics/' + responsePlatform : '/settings/connected-accounts?instagram=success'); }, 1200);
+        const account = threads ? '?account=' + encodeURIComponent(response.data.accountId) : '';
+        const connected = threads ? 'threads' : 'instagram';
+        setTimeout(() => { window.location.assign(response.data.analytics
+          ? '/analytics/' + responsePlatform + account
+          : '/settings/connected-accounts?' + connected + '=success'); }, 1200);
       } catch (error: any) {
         setStatus('error'); setErrorCode(error.response?.data?.code || '');
         setMessage(error.response?.data?.error || 'The connection could not be confirmed. Return to Gruvi and try again.');
       }
     };
     complete();
-  }, []);
+  }, [threads]);
   const back = analytics ? '/analytics/' + platform : '/settings/connected-accounts';
   return <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: { xs: 2, sm: 4 }, background: '#0d1118', color: '#f4f7fb', boxSizing: 'border-box' }}>
     <Box component="main" sx={{ width: '100%', maxWidth: 580, p: { xs: 3, sm: 4 }, border: '1px solid #ffffff14', borderRadius: '16px', background: '#171e28' }}>

@@ -1,3 +1,4 @@
+import { threadsApi } from '../services/api';
 import React, { useEffect, useState } from 'react';
 import { Avatar, Button, MenuItem, TextField } from '@mui/material';
 import AnalyticsMetricCard from '../components/AnalyticsMetricCard';
@@ -45,9 +46,10 @@ export default function EngagementAnalyticsPage() {
   const { accountId, select, available } = useAnalyticsAccount(accounts.data?.accounts || [], platform);
   const [days, setDays] = useState(28), [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState<{ key: string; data: Summary } | null>(null);
-  const [loadingKey, setLoadingKey] = useState(''), [failure, setFailure] = useState<{ key: string; message: string; reconnect: boolean } | null>(null);
+  const [loadingKey, setLoadingKey] = useState(''), [failure, setFailure] = useState<{ key: string; message: string; reconnect: boolean; consent: boolean } | null>(null);
   const [connecting, setConnecting] = useState(false), [connectError, setConnectError] = useState('');
-  const isMeta = platform === 'instagram' || platform === 'facebook';
+  const threads = platform === 'threads';
+  const isMeta = threads || platform === 'instagram' || platform === 'facebook';
   const key = `${userId}:${platform}:${accountId}:${days}:${refresh}`;
   const data = result?.key === key ? result.data : null;
   const error = failure?.key === key ? failure : null;
@@ -59,7 +61,7 @@ export default function EngagementAnalyticsPage() {
     setLoadingKey(key);
     api.get(`/api/gruvi/${platform}/analytics/summary`, { params: { accountId, days }, signal: controller.signal })
       .then(response => { if (active) { setResult({ key, data: response.data }); setFailure(null); } })
-      .catch(e => { if (active) setFailure({ key, message: e.response?.data?.error || 'Analytics could not be loaded. Try again shortly.', reconnect: e.response?.data?.code === 'ANALYTICS_RECONNECT_REQUIRED' }); })
+      .catch(e => { if (active) setFailure({ key, message: e.response?.data?.error || 'Analytics could not be loaded. Try again shortly.', consent: e.response?.data?.code === 'ANALYTICS_PERMISSION_REQUIRED', reconnect: e.response?.data?.code === 'ANALYTICS_RECONNECT_REQUIRED' }); })
       .finally(() => { if (active) setLoadingKey(''); });
     return () => { active = false; controller.abort(); };
   }, [key, platform, accountId, days, userId]);
@@ -67,6 +69,10 @@ export default function EngagementAnalyticsPage() {
   const enable = async () => {
     setConnecting(true); setConnectError('');
     try {
+      if (threads) {
+        window.location.assign(await threadsApi.getAuthUrl(accountId));
+        return;
+      }
       const response = await api.get('/api/gruvi/instagram/analytics/auth-url', { params: { accountId } });
       const destination = new URL(response.data.authUrl);
       if (destination.protocol !== 'https:' || destination.hostname !== 'www.facebook.com') throw Error('Unexpected authorization destination.');
@@ -74,7 +80,7 @@ export default function EngagementAnalyticsPage() {
     } catch (e: any) { setConnectError(e.response?.data?.error || 'Meta authorization could not be started. Try again shortly.'); setConnecting(false); }
   };
   const insightStatus = data?.insights?.status;
-  const needsPermission = isMeta && (!!error?.reconnect || ['permission_required', 'reconnect_required'].includes(insightStatus || ''));
+  const needsPermission = isMeta && (!!error?.reconnect || !!error?.consent || ['permission_required', 'reconnect_required'].includes(insightStatus || ''));
   const [chartMetric, setChartMetric] = useState('views');
   const chartLabel = platform === 'facebook' ? ({views: 'Content views each day', reach: 'Unique viewers each day', interactions: 'Interactions each day'} as Record<string,string>)[chartMetric] : data?.insights?.daily.label || '';
   const points = platform === 'facebook' ? data?.insights?.metrics[chartMetric]?.series || [] : data?.insights?.daily.points || [];
@@ -91,9 +97,9 @@ export default function EngagementAnalyticsPage() {
     {connectError && <WorkspaceNotice severity="warning">{connectError}</WorkspaceNotice>}
     {needsPermission && <section className="gd-form-section gd-analytics-permission">
       <InsightsRoundedIcon aria-hidden="true"/><div><h2>{error?.reconnect || insightStatus === 'reconnect_required' ? 'Reconnect to Meta' : 'Enable account insights'}</h2>
-      <p>Meta needs permission to read insights for this account. Use a Facebook profile with access to the linked Page and meet any business two-factor authentication requirement. Instagram needs a professional account.</p>
-      <p className="gd-quiet">Meta will ask you to approve read access. App permission approval and business asset selection determine what is available.</p>
-      <Button variant="contained" className="gd-card-action" onClick={enable} disabled={connecting}>{connecting ? 'Opening Meta...' : 'Continue with Meta'}</Button></div>
+      {threads ? <p>Allow Gruvi to read profile views, follower counts and post engagement for this Threads account. You can still publish without sharing insights.</p> : <><p>Meta needs permission to read insights for this account. Use a Facebook profile with access to the linked Page and meet any business two-factor authentication requirement. Instagram needs a professional account.</p>
+      <p className="gd-quiet">Meta will ask you to approve read access. App permission approval and business asset selection determine what is available.</p></>}
+      <Button variant="contained" className="gd-card-action" onClick={enable} disabled={connecting}>{connecting ? 'Opening Meta...' : threads ? 'Continue with Threads' : 'Continue with Meta'}</Button></div>
     </section>}
     {!data && (accounts.isLoading || busy) && <AnalyticsInsightsSkeleton platform={platform} chartLabel={chartLabel}/>}
     {data && <>
@@ -104,7 +110,7 @@ export default function EngagementAnalyticsPage() {
       {data.warnings?.map(w => <WorkspaceNotice severity="warning" key={w}>{w}</WorkspaceNotice>)}
       {data.insights && <>
         <div className="gd-analytics-section-heading"><h2>Account insights</h2><p>{dateLabel(data.insights.window.since)} to {dateLabel(new Date(Date.parse(data.insights.window.until) - 1).toISOString())} · UTC</p></div>
-        <div className="gd-analytics-metric-grid">{[['views', 'Content views'], ['reach', platform === 'facebook' ? 'Unique viewers' : 'Accounts reached'], ['interactions', 'Interactions']].map(([id, label]) => <AnalyticsMetricCard key={id} label={label}
+        <div className="gd-analytics-metric-grid">{[['views', threads ? 'Profile views' : 'Content views'], ['reach', platform === 'facebook' ? 'Unique viewers' : 'Accounts reached'], ['interactions', 'Interactions']].filter(([id]) => !threads || id !== 'reach').map(([id, label]) => <AnalyticsMetricCard key={id} label={label}
           icon={id === 'views' ? <VisibilityOutlinedIcon/> : id === 'reach' ? <PeopleOutlineRoundedIcon/> : <InsightsRoundedIcon/>} tone={id === 'views' ? 'views' : id === 'reach' ? 'audience' : 'engagement'}
           value={id === 'reach' && platform === 'facebook' && data.insights!.metrics[id]?.availability === 'daily_only' ? 'Daily only' : data.insights!.metrics[id]?.value ?? 'Unavailable'} unavailable={data.insights!.metrics[id]?.value == null}
           subtitle={id === 'reach' && platform === 'facebook' ? 'Choose unique viewers in the daily chart below.' : data.insights!.metrics[id]?.availability === 'partial' ? `${data.insights!.metrics[id].coverageDays} of ${days} reporting days available.` : 'For the selected account insights period.'}

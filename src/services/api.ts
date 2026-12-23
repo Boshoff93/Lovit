@@ -277,7 +277,9 @@ export const videosApi = {
   
   // Batch Social Upload (background processing with email notification)
   batchSocialUpload: (userId: string, videoId: string, data: {
-    platforms: Array<string | { platform: string; accountId?: string }>;
+    title?: string;
+    description?: string;
+    platforms: Array<string | { platform: string; accountId?: string; madeWithAi?: boolean }>;
     tiktokSettings?: {
       postMode: 'draft' | 'direct';
       privacyLevel: string;
@@ -377,6 +379,17 @@ export const tiktokApi = {
     brandedContent: boolean;
   }) =>
     api.post(`/api/gruvi/videos/${userId}/${videoId}/tiktok-upload`, { tiktokSettings }),
+};
+
+export const threadsApi = {
+  async getAuthUrl(accountId?: string): Promise<string> {
+    const response = await api.get('/api/gruvi/threads/auth-url', { params: { accountId } });
+    const url = new URL(response.data.authUrl);
+    if (url.origin !== 'https://threads.com' || url.pathname !== '/oauth/authorize' || url.username || url.password)
+      throw new Error('Unexpected Threads authorization destination.');
+    return url.toString();
+  },
+  handleCallback: (code: string, state: string) => api.post('/api/gruvi/threads/callback', { code, state }),
 };
 
 // Instagram API (also used for Facebook since they share Meta's OAuth flow)
@@ -542,7 +555,7 @@ export const scheduledPostsApi = {
   // Create a new scheduled post
   createScheduledPost: (data: {
     videoId: string;
-    platforms: Array<{ platform: string; accountId?: string; accountName?: string }>;
+    platforms: Array<{ platform: string; accountId?: string; accountName?: string; madeWithAi?: boolean }>;
     scheduledTime: string;
     title?: string;
     description?: string;

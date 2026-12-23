@@ -1,7 +1,7 @@
 export type AnalyticsAccount = { accountId: string; platform: string; accountName?: string; username?: string; avatarUrl?: string };
 export const snapshotFreshnessSeconds = 60;
 export const noAnalyticsAccounts: AnalyticsAccount[] = [];
-export const analyticsPlatforms = ['youtube', 'tiktok', 'instagram', 'facebook', 'twitter'];
+export const analyticsPlatforms = ['youtube', 'tiktok', 'instagram', 'facebook', 'twitter', 'threads'];
 export type SnapshotRow = AnalyticsAccount & {
   followers: number | null; views: number | null; likes: number | null; comments: number | null;
   posts: number | null; coverage: 'videos' | 'recent_posts'; unavailable: boolean; updatedAt: string;

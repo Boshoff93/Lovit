@@ -10,7 +10,7 @@ import api from '../utils/axiosConfig';
 import WorkspaceNotice from './WorkspaceNotice';
 import { AnalyticsPostRowsSkeleton } from './AnalyticsSkeleton';
 
-type Post = { id: string; title: string; caption?: string; thumbnailUrl?: string | null; createdAt?: string; url?: string; likes: number | null; comments: number | null; shares: number | null };
+type Post = { views?: number | null; reposts?: number | null; quotes?: number | null; id: string; title: string; caption?: string; thumbnailUrl?: string | null; createdAt?: string; url?: string; likes: number | null; comments: number | null; shares: number | null };
 type Page = { posts: Post[]; totals: Record<string, number | null>; paging: { nextCursor: string | null; hasMore: boolean } };
 const shown = (n: number | null | undefined) => typeof n === 'number' ? n.toLocaleString() : 'Unavailable';
 const safeUrl = (value?: string) => { try { return value && new URL(value).protocol === 'https:' ? value : undefined; } catch { return undefined; } };
@@ -32,7 +32,11 @@ function PostRow({ post }: { post: Post }) {
     <div className="gd-post-content">
       <p className="gd-quiet">{post.createdAt ? <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</time> : 'Date unavailable'}</p>
       <h3>{title}</h3>{excerpt && <p className="gd-post-excerpt">{excerpt}</p>}
-      <div className="gd-post-metrics" aria-label="Post engagement"><span><FavoriteBorderRoundedIcon aria-hidden="true"/>{shown(post.likes)} likes</span><span><ChatBubbleOutlineRoundedIcon aria-hidden="true"/>{shown(post.comments)} comments</span><span><IosShareRoundedIcon aria-hidden="true"/>{shown(post.shares)} shares</span></div>
+      <div className="gd-post-metrics" aria-label="Post engagement">
+        {post.reposts !== undefined && <span>{shown(post.views)} views</span>}
+        <span><FavoriteBorderRoundedIcon aria-hidden="true"/>{shown(post.likes)} likes</span><span><ChatBubbleOutlineRoundedIcon aria-hidden="true"/>{shown(post.comments)} {post.reposts !== undefined ? (post.comments === 1 ? 'reply' : 'replies') : 'comments'}</span>
+        {post.reposts !== undefined && <><span>{shown(post.reposts)} {post.reposts === 1 ? "repost" : "reposts"}</span><span>{shown(post.quotes)} {post.quotes === 1 ? "quote" : "quotes"}</span></>}
+        <span><IosShareRoundedIcon aria-hidden="true"/>{shown(post.shares)} shares</span></div>
       {url && <a className="gd-text-link gd-post-open" href={url} target="_blank" rel="noopener noreferrer">Open post ↗</a>}
     </div>
   </article>;

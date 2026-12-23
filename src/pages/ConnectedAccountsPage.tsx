@@ -1,3 +1,4 @@
+import ThreadsIcon from '../components/ThreadsIcon';
 import WorkspaceSkeleton from "../components/WorkspaceSkeleton";
 import WorkspaceNotice from "../components/WorkspaceNotice";
 import React, { useState, useEffect, useMemo } from 'react';
@@ -21,11 +22,11 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store/store';
-import { youtubeApi, tiktokApi, instagramApi, linkedinApi, twitterApi, socialAccountsApi } from '../services/api';
+import { youtubeApi, tiktokApi, instagramApi, threadsApi, linkedinApi, twitterApi, socialAccountsApi } from '../services/api';
 import { useGetSocialAccountsQuery } from '../store/apiSlice';
 
 // Social platform configurations
-const socialPlatforms = [
+const supportedPlatforms = [
   {
     id: 'youtube',
     name: 'YouTube',
@@ -50,6 +51,14 @@ const socialPlatforms = [
     ),
     color: '#000000',
     gradient: 'linear-gradient(135deg, #243c47, #15303b)',
+    available: true,
+  },
+  {
+    id: 'threads',
+    name: 'Threads',
+    icon: () => <ThreadsIcon size={18} />,
+    color: '#151515',
+    gradient: 'linear-gradient(135deg, #36383d, #121317)',
     available: true,
   },
   {
@@ -136,6 +145,10 @@ const ConnectedAccountsPage: React.FC = () => {
   // Fetch all social accounts from the unified endpoint
   const socialAccountsQuery = useGetSocialAccountsQuery({ userId }, { skip: !userId });
   const { refetch: refetchAccounts } = socialAccountsQuery;
+  const socialPlatforms = useMemo(
+    () => supportedPlatforms.filter(p => p.id !== 'threads' || socialAccountsQuery.data?.threadsEnabled === true),
+    [socialAccountsQuery.data?.threadsEnabled],
+  );
   const accounts = useMemo<SocialAccount[]>(() => socialAccountsQuery.data?.accounts || [], [socialAccountsQuery.data?.accounts]);
 
   // Group accounts by platform
@@ -145,7 +158,7 @@ const ConnectedAccountsPage: React.FC = () => {
       grouped[platform.id] = accounts.filter(a => a.platform === platform.id);
     }
     return grouped;
-  }, [accounts]);
+  }, [accounts, socialPlatforms]);
 
   // Local state
   const [connectingPlatform, setConnectingPlatform] = useState<string | null>(null);
@@ -160,7 +173,7 @@ const ConnectedAccountsPage: React.FC = () => {
     const platformsConnected = availablePlatforms.filter(p => accountsByPlatform[p.id]?.length > 0).length;
     const totalAvailable = availablePlatforms.length;
     return { connectedCount, platformsConnected, totalAvailable };
-  }, [accounts, accountsByPlatform]);
+  }, [accounts, accountsByPlatform, socialPlatforms]);
 
   // Handle OAuth redirect result from URL params
   useEffect(() => {
@@ -193,6 +206,12 @@ const ConnectedAccountsPage: React.FC = () => {
       setSearchParams({});
     }
 
+    if (searchParams.get('threads') === 'success') {
+      setSuccess('Threads connected!');
+      setTimeout(() => setSuccess(null), 5000);
+      setSearchParams({});
+      refetchAccounts();
+    }
     if (instagramResult === 'success') {
       setSuccess(`Instagram connected${username ? ` as @${username}` : ''}!`);
       setTimeout(() => setSuccess(null), 5000);
@@ -230,6 +249,9 @@ const ConnectedAccountsPage: React.FC = () => {
           break;
         case 'tiktok':
           authUrl = (await tiktokApi.getAuthUrl(userId)).data.authUrl;
+          break;
+        case 'threads':
+          authUrl = await threadsApi.getAuthUrl();
           break;
         case 'instagram':
           authUrl = (await instagramApi.getAuthUrl(userId, 'instagram')).data.authUrl;

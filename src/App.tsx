@@ -230,6 +230,7 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/youtube/callback" element={<YouTubeCallbackPage />} />
+            <Route path="/threads/callback" element={<InstagramCallbackPage threads />} />
             <Route path="/tiktok/callback" element={<TikTokCallbackPage />} />
             <Route
               path="/instagram/callback"

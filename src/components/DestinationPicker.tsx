@@ -1,3 +1,4 @@
+import ThreadsIcon from './ThreadsIcon';
 import React from 'react';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import InstagramIcon from '@mui/icons-material/Instagram';
@@ -15,12 +16,13 @@ interface Destination {
 }
 
 const platformColors: Record<string, string> = {
-  youtube: '#ff6868', instagram: '#ef8fbc', facebook: '#73adff',
+  threads: '#f3f3f3', youtube: '#ff6868', instagram: '#ef8fbc', facebook: '#73adff',
   linkedin: '#79bce8', tiktok: '#f0f4f9', twitter: '#f0f4f9',
 };
 
 function DestinationIcon({ platform }: { platform: string }) {
   if (platform === 'youtube') return <YouTubeIcon />;
+  if (platform === 'threads') return <ThreadsIcon />;
   if (platform === 'instagram') return <InstagramIcon />;
   if (platform === 'facebook') return <FacebookIcon />;
   if (platform === 'linkedin') return <LinkedInIcon />;

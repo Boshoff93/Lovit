@@ -52,6 +52,7 @@ export const distributionNav = [
 export const platformNames: Record<string, string> = {
   twitter: "X",
   instagram: "Instagram",
+  threads: "Threads",
   tiktok: "TikTok",
   youtube: "YouTube",
   facebook: "Facebook",
