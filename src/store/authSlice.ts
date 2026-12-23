@@ -17,7 +17,17 @@ export interface Subscription {
   subscriptionId?: string;
   customerId?: string;
   currentPeriodStart?: number;
-  currentPeriodEnd: number;
+  currentPeriodEnd?: number;
+  accessSource?: string;
+}
+
+// The API omits the end date for ongoing complimentary publishing grants.
+// Keep explicit invalid or expired timestamps blocked by hasPublishingAccess.
+function accountSubscription(value: Subscription): Subscription {
+  if (value?.accessSource === 'complimentary' && value.currentPeriodEnd === undefined) {
+    return { ...value };
+  }
+  return { ...value, currentPeriodEnd: value?.currentPeriodEnd ?? -1 };
 }
 
 // Define allowance interface
@@ -322,10 +332,7 @@ const authSlice = createSlice({
   reducers: {
     // Set subscription data
     setSubscription: (state, action: PayloadAction<Subscription>) => {
-      state.subscription = {
-        ...action.payload,
-        currentPeriodEnd: action.payload.currentPeriodEnd || -1
-      };
+      state.subscription = accountSubscription(action.payload);
     },
     // Logout action
     logout: (state) => {
@@ -522,10 +529,7 @@ const authSlice = createSlice({
       })
       .addCase(fetchSubscription.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.subscription = {
-          ...action.payload,
-          currentPeriodEnd: action.payload.currentPeriodEnd || -1
-        };
+        state.subscription = accountSubscription(action.payload);
         state.error = null;
       })
       .addCase(fetchSubscription.rejected, (state, action) => {
@@ -592,7 +596,7 @@ const authSlice = createSlice({
       .addCase(refreshUserData.fulfilled, (state, action) => {
         if (action.payload?.user) {
           const { subscription, allowances, ...profile } = action.payload.user;
-          if (subscription) state.subscription = { ...subscription, currentPeriodEnd: subscription.currentPeriodEnd || -1 };
+          if (subscription) state.subscription = accountSubscription(subscription);
           state.allowances = allowances ?? null;
           // Update user with new profile data
           state.user = {
