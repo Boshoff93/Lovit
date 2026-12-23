@@ -17,9 +17,9 @@ const sections: LegalSection[] = [
           Gruvi distributes finished video content. You can upload videos and
           custom thumbnails, add captions and tags, connect social accounts,
           publish immediately, schedule posts and inspect delivery results.
-          Available analytics currently cover connected TikTok and YouTube
-          accounts. You can use the dashboard manually, an authorised agent, or
-          both.
+          You can also view analytics for supported accounts when you grant
+          the necessary permissions. Use the dashboard, an authorised agent
+          or both.
         </p>
         <p>
           Features depend on account permissions, platform availability and your
@@ -209,7 +209,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Connected services include YouTube, Instagram, TikTok, Facebook,
-          LinkedIn and X. You must comply with their rules, account requirements
+          Threads, LinkedIn and X, where available. You must comply with their rules, account requirements
           and publishing restrictions. Their features, APIs, processing times
           and decisions are outside Gruvi's control.
         </p>
@@ -232,6 +232,13 @@ const sections: LegalSection[] = [
             Google Privacy Policy
           </a>
           .
+        </p>
+        <p>
+          To use Threads, connect your profile from the dashboard. You can
+          publish without enabling insights. If you separately enable insights,
+          you authorise Gruvi to retrieve and display available profile and post
+          metrics. Check the destination, content and any required disclosures
+          before publishing or scheduling a post.
         </p>
         <p>
           Connecting an account authorises Gruvi to maintain the connection,

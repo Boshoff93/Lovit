@@ -209,6 +209,21 @@ const sections: LegalSection[] = [
           connection credentials, uploaded content and publishing results needed
           to post videos to the connected destinations.
         </p>
+        <h3>Threads</h3>
+        <p>
+          When you connect Threads, we store the profile ID, username, profile
+          picture URL and access credentials to identify your account and keep
+          it connected. When you request a post, we send your selected video,
+          caption and disclosure settings to Threads. We retrieve publication
+          status and the post link.
+        </p>
+        <p>
+          You can publish without enabling Threads insights. If you grant the
+          additional permission, we retrieve profile views, follower counts
+          and recent post details such as text, links, timestamps and thumbnails.
+          We use them to display available views, likes, replies, reposts and
+          quotes. We temporarily cache results to load reports faster.
+        </p>
         <h3>LinkedIn and X</h3>
         <p>
           We handle connected-account identifiers and profile information,
@@ -220,7 +235,7 @@ const sections: LegalSection[] = [
           <Link to="/settings/connected-accounts">Connected accounts</Link> and
           manage permissions on the platform itself. Disconnection does not
           remove posts already published there or erase every related record
-          from Gruvi; request stored-data deletion separately.
+          from Gruvi. See <a href="#retention">Retention and deletion</a> to request deletion of stored information.
         </p>
       </>
     ),

@@ -12,7 +12,7 @@ export interface LegalSection {
   title: string;
   content: React.ReactNode;
 }
-export const LEGAL_UPDATED_DATE = "2026-11-01";
+export const LEGAL_UPDATED_DATE = "2026-12-22";
 
 export default function LegalPage({
   title,
@@ -59,7 +59,7 @@ export default function LegalPage({
           <h1>{title}</h1>
           <p className="gm-legal-date">
             Last updated:{" "}
-            <time dateTime={LEGAL_UPDATED_DATE}>November 1, 2026</time>
+            <time dateTime={LEGAL_UPDATED_DATE}>December 22, 2026</time>
           </p>
           <div className="gm-legal-summary">{intro}</div>
         </header>
