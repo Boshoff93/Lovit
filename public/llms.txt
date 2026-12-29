@@ -2,6 +2,12 @@
 
 > Content distribution for agents. Upload finished media, publish or schedule with exact account targets, and verify delivery.
 
+## Hosted MCP for supported assistants
+- Streamable HTTP at https://api.agentgruvi.com/mcp with individual OAuth sign-in. Client callbacks must be registered. [Setup and limits](https://agentgruvi.com/docs/agent-integration).
+- Ask which channels are connected, what is scheduled and how posts performed. Read saved media and delivery status. Never ask for keys in chat.
+- With the optional permission, use gruvi_prepare_post for one saved item and exact account. Return the review URL to the owner, who must approve in Gruvi within 15 minutes. Never approve on their behalf. Reuse the same requestId for retries and check gruvi_get_review_status. Confirm delivery separately.
+- Use local MCP for file uploads and bulk scheduling. Local keys allow direct publishing.
+
 ## Start
 - [Hosted API overview](https://agentgruvi.com/api): Capabilities, quickstart and analytics coverage.
 - [Searchable API reference](https://agentgruvi.com/docs/api-reference): OpenAPI fields and Shell, JavaScript and Python examples.

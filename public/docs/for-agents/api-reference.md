@@ -2,6 +2,12 @@
 
 Gruvi distributes finished videos to connected X, Instagram, TikTok, YouTube, Facebook and LinkedIn accounts. It also publishes image carousels to Instagram and TikTok and multi-photo posts to Facebook Pages. Use the dashboard manually, the hosted HTTPS API, or the local stdio MCP server. Gruvi does not generate the content.
 
+## Hosted MCP for supported assistants
+- Streamable HTTP at https://api.agentgruvi.com/mcp with individual OAuth sign-in. Client callbacks must be registered. [Setup and limits](https://agentgruvi.com/docs/agent-integration).
+- Ask which channels are connected, what is scheduled and how posts performed. Read saved media and delivery status. Never ask for keys in chat.
+- With the optional permission, use gruvi_prepare_post for one saved item and exact account. Return the review URL to the owner, who must approve in Gruvi within 15 minutes. Never approve on their behalf. Reuse the same requestId for retries and check gruvi_get_review_status. Confirm delivery separately.
+- Use local MCP for file uploads and bulk scheduling. Local keys allow direct publishing.
+
 ## Read first
 - API overview: https://agentgruvi.com/api
 - Searchable endpoint reference: https://agentgruvi.com/docs/api-reference

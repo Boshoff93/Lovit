@@ -14,7 +14,9 @@ import { useAuth } from "../hooks/useAuth";
 export default function DistributionAuthDialog({
   open,
   onClose,
+  stayOnPage = false,
 }: {
+  stayOnPage?: boolean;
   open: boolean;
   onClose: () => void;
 }) {
@@ -81,6 +83,7 @@ export default function DistributionAuthDialog({
           : "Unable to sign in. Please try again.",
       );
     onClose();
+    if (stayOnPage && result.payload.user?.isVerified) return;
     navigate(
       result.payload.user?.isVerified ? "/dashboard" : "/resend-verification",
     );

@@ -70,15 +70,20 @@ export default function AgentAccessPage() {
           <p className="gd-eyebrow">Agent access</p>
           <h1>Give your agent a publishing tool.</h1>
           <p>
-            Create a key, configure the MCP server and choose when your agent
-            may send content.
+            Manage connected apps or create a key to use Gruvi locally.
           </p>
         </div>
       </header>
+      <section className="gd-form-section" style={{marginBottom:24}}>
+        <h2>Connect a hosted assistant</h2>
+        <p>Use this address in a supported remote MCP client. Sign in to review access. Each post requires your approval in Gruvi.</p>
+        <pre className="gd-code">https://api.agentgruvi.com/mcp</pre>
+        <Link to="/docs/agent-integration" className="gd-text-link">Connection guide ↗</Link>
+      </section>
       {error && <WorkspaceNotice onRetry={load}>{error}</WorkspaceNotice>}
       <div className="gd-agent-setup">
         <section className="gd-form-section">
-          <h2>1. Create an agent key</h2>
+          <h2>1. Create a local agent key</h2>
           <p>
             Use a separate key for each agent or workflow. Keys can access your
             Gruvi account, so keep them in your client's secret settings.
@@ -146,7 +151,7 @@ export default function AgentAccessPage() {
           </div>
         </section>
         <section className="gd-form-section">
-          <h2>2. Add the MCP server</h2>
+          <h2>2. Add the local MCP server</h2>
           <p>
             Add the versioned Gruvi MCP bundle to your client. npx handles
             installation; Node.js 20 or newer is required.
@@ -162,15 +167,15 @@ export default function AgentAccessPage() {
         </section>
       </div>
       <Dialog open={!!revoke} onClose={() => setRevoke(null)}>
-        <DialogTitle>Revoke this agent key?</DialogTitle>
+        <DialogTitle>Revoke this connection?</DialogTitle>
         <DialogContent>
           The agent will lose access. Existing scheduled posts keep their
           current schedule.
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRevoke(null)}>Keep key</Button>
+          <Button onClick={() => setRevoke(null)}>Keep access</Button>
           <Button color="error" disabled={busy} onClick={remove}>
-            Revoke key
+            Revoke access
           </Button>
         </DialogActions>
       </Dialog>

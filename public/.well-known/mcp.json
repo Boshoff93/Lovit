@@ -63,8 +63,30 @@
     "type": "api_key",
     "account_setup": "https://agentgruvi.com/agents"
   },
-  "note": "Official npm package and MCP Registry listing for the local stdio server. This setup does not expose a hosted HTTP MCP endpoint.",
+  "note": "The local package runs over stdio. See remotes for the separately authorized hosted tools.",
   "registry_name": "com.agentgruvi/gruvi",
   "npm_package": "@agent-gruvi/gruvi-mcp-server",
-  "registry_url": "https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/2.1.0"
+  "registry_url": "https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/2.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.agentgruvi.com/mcp",
+      "auth": "oauth2",
+      "scopes": [
+        "gruvi"
+      ],
+      "tools": [
+        "gruvi_get_social_accounts",
+        "gruvi_list_videos",
+        "gruvi_list_carousels",
+        "gruvi_list_scheduled_posts",
+        "gruvi_get_post_status",
+        "gruvi_get_carousel_publication",
+        "gruvi_get_analytics",
+        "gruvi_get_review_status",
+        "gruvi_prepare_post"
+      ],
+      "note": "Preparing a post requires optional access. Only the owner can approve delivery in Gruvi."
+    }
+  ]
 }

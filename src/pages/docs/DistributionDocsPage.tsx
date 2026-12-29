@@ -176,10 +176,15 @@ export default function DistributionDocsPage() {
               <p className="gd-eyebrow">MCP & agent setup</p>
               <h1>Your agent's distribution tool.</h1>
               <p className="gd-lead">
-                The MCP server exposes a focused publishing toolset over stdio.
-                Use it with a client that supports local MCP servers.
+                Turn your saved videos and photo sets into a publishing calendar. Check which accounts received each post and see how audiences responded.
               </p>
-              <p>Works with Claude Code, Claude Desktop, Codex and other clients that can launch a local stdio MCP server. OpenClaw workflows can also call the documented HTTP API. ChatGPT web connectors require a remote MCP transport, which this local setup does not provide.</p>
+              <h2>Connect a hosted assistant</h2>
+              <pre className="gd-code">https://api.agentgruvi.com/mcp</pre>
+              <p>Use Streamable HTTP and OAuth in a supported client. Availability depends on the app and its registered sign-in address. Sign in to Gruvi and choose read access or allow the assistant to prepare posts for review. Connections expire after 30 days. Revoke access at any time in <Link to="/agents">Agent access</Link>.</p>
+              <p>Try “Which accounts have posts scheduled this week?” Or ask “Find my latest video and prepare an Instagram post for Friday at 10 a.m. Pacific.” Check the media, destination, caption and time in Gruvi before you approve. Review links expire after 15 minutes. TikTok receives drafts and YouTube uploads are private.</p>
+              <p>The hosted tools work with media you have already saved in Gruvi. Use the dashboard or local MCP server for uploads and bulk scheduling.</p>
+              <h2>Run Gruvi locally</h2>
+              <p>Claude Code, Claude Desktop, Codex and other local MCP clients can launch the npm package over stdio. OpenClaw workflows can also use the HTTP API. Local keys can publish directly, so give access only to trusted clients.</p>
               <h2>1. Create an agent key</h2>
               <p>
                 Open <Link to="/agents">Agent access</Link> in the dashboard.
@@ -201,8 +206,7 @@ export default function DistributionDocsPage() {
               </p>
               <pre className="gd-code">{mcpConfiguration}</pre>
               <p>
-                The local server uses stdio. There is no hosted Streamable HTTP
-                endpoint advertised by this setup.
+                This local setup runs on your device and can read the files you choose to upload.
               </p>
               <h2>Codex setup</h2>
               <p>Add this to your private Codex config.toml. Supply GRUVI_API_KEY through the environment used to launch Codex. Keep the value out of the configuration file.</p>

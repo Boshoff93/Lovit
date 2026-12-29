@@ -31,6 +31,7 @@ import BulkSchedulePage from "./pages/BulkSchedulePage";
 import CarouselPage from "./pages/CarouselPage";
 import PostComposerPage from "./pages/PostComposerPage";
 import PostStatusPage from "./pages/PostStatusPage";
+import AgentRoute from "./pages/AgentApproval";
 import AgentAccessPage from "./pages/AgentAccessPage";
 import AccountPage from "./pages/AccountPage";
 import DistributionDocsPage from "./pages/docs/DistributionDocsPage";
@@ -193,7 +194,7 @@ export default function App() {
               element={workspace(<YouTubeAnalyticsPage />)}
             />
             <Route path="/analytics/:platform" element={workspace(<EngagementAnalyticsPage />)} />
-            <Route path="/agents" element={workspace(<AgentAccessPage />)} />
+            <Route path="/agents" element={<AgentRoute>{workspace(<AgentAccessPage />)}</AgentRoute>} />
             <Route path="/account" element={workspace(<AccountPage />)} />
             <Route
               path="/payment"
