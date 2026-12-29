@@ -241,8 +241,8 @@ export function AgentApproval({ kind, id }: { kind: string; id: string }) {
           </>
         )}
         <p>
-          <Link to="/agents">Agent access</Link> ·{" "}
-          <Link to="/privacy">Privacy</Link>
+          <Link reloadDocument to="/agents">Agent access</Link> ·{" "}
+          <Link reloadDocument to="/privacy">Privacy</Link>
         </p>
       </section>
     </main>

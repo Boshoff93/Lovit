@@ -39,6 +39,20 @@ test("analytics starts only after consent and stops when consent is withdrawn", 
       ad_personalization: "denied",
     }),
   );
+  // Even a previous opt-in cannot enable measurement of a private ticket.
+  for (const kind of ["connect", "review"]) {
+    window.history.replaceState(null, "", "/agents#" + kind + "=" + "a".repeat(43));
+    window.dispatchEvent(new Event("hashchange"));
+    expect(firebase.analytics).toBeNull();
+    expect(setAnalyticsCollectionEnabled).toHaveBeenLastCalledWith(
+      expect.anything(), false,
+    );
+    window.dispatchEvent(new Event("CookiebotOnAccept"));
+    expect(firebase.analytics).toBeNull();
+    window.history.replaceState(null, "", "/agents");
+    window.dispatchEvent(new Event("hashchange"));
+    expect(firebase.analytics).not.toBeNull();
+  }
   host.Cookiebot.consent = { statistics: false, marketing: false };
   window.dispatchEvent(new Event("CookiebotOnDecline"));
   expect(setAnalyticsCollectionEnabled).toHaveBeenLastCalledWith(

@@ -78,6 +78,8 @@ if (typeof window !== "undefined") {
   ])
     window.addEventListener(event, syncAnalyticsConsent);
   syncAnalyticsConsent();
+  // Cover a ticket opened from an already loaded /agents dashboard.
+  window.addEventListener("hashchange", syncAnalyticsConsent);
 }
 
 export { analytics };

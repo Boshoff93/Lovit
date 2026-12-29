@@ -4,6 +4,23 @@ import {
   reportPurchaseConversion,
 } from "./googleAds";
 
+test("private agent documents never report conversions after opt-in", async () => {
+  const host = window as any;
+  host.Cookiebot = {
+    hasResponse: true,
+    consent: { statistics: true, marketing: true },
+  };
+  host.gtag = jest.fn();
+  document.documentElement.setAttribute("data-gruvi-private", "");
+  try {
+    await reportPageViewConversion();
+    await reportConversion({ sendTo: "test-conversion" });
+    expect(host.gtag).not.toHaveBeenCalled();
+  } finally {
+    document.documentElement.removeAttribute("data-gruvi-private");
+  }
+});
+
 test("declining marketing skips conversion reporting without blocking the caller", async () => {
   const host = window as any;
   host.Cookiebot = {

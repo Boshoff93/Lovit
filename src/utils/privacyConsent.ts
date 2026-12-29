@@ -20,6 +20,15 @@ export function readCookieConsent(manager?: CookiebotState) {
 }
 
 export function getCookieConsent() {
+  // Keep a private approval document untracked for its whole lifetime, even
+  // when a signed-in user previously opted in on another page.
+  if (
+    typeof window !== "undefined" &&
+    (document.documentElement.hasAttribute("data-gruvi-private") ||
+      /^#(connect|review)=/.test(window.location.hash))
+  ) {
+    return { statistics: false, marketing: false };
+  }
   return readCookieConsent(cookieManager());
 }
 

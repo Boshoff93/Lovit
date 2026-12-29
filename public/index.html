@@ -3,7 +3,21 @@
   <head>
     <link rel="alternate" type="application/rss+xml" href="%PUBLIC_URL%/blog/rss.xml" title="Gruvi publishing guides" />
     <meta charset="utf-8" />
-    <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="dda8b08f-8ac2-49e8-8d4f-e51adb1e5976" type="text/javascript" async></script>
+    <script>
+      // A private MCP ticket must stay out of third-party scripts and page URLs.
+      (function () {
+        if (/^#(connect|review)=/.test(location.hash)) {
+          document.documentElement.setAttribute('data-gruvi-private', '');
+          return;
+        }
+        var consent = document.createElement('script');
+        consent.id = 'Cookiebot';
+        consent.src = 'https://consent.cookiebot.com/uc.js';
+        consent.setAttribute('data-cbid', 'dda8b08f-8ac2-49e8-8d4f-e51adb1e5976');
+        consent.async = true;
+        document.head.appendChild(consent);
+      })();
+    </script>
     <link rel="icon" href="%PUBLIC_URL%/gruvi.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#007AFF" />
@@ -17,8 +31,17 @@
     <link rel="service-doc" type="text/html" href="%PUBLIC_URL%/docs" />
     
     <!-- Google Fonts - Preconnect for faster loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+      if (!document.documentElement.hasAttribute('data-gruvi-private')) {
+        ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'].forEach(function (origin) {
+          var hint = document.createElement('link');
+          hint.rel = 'preconnect';
+          hint.href = origin;
+          hint.crossOrigin = 'anonymous';
+          document.head.appendChild(hint);
+        });
+      }
+    </script>
     <!-- Fonts loaded via JS after page load to prevent render blocking -->
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
     
@@ -173,6 +196,7 @@
     <!-- Load Google Fonts asynchronously after page renders -->
     <script>
       (function() {
+        if (document.documentElement.hasAttribute('data-gruvi-private')) return;
         var link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap';
