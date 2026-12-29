@@ -66,7 +66,7 @@
   "note": "The local package runs over stdio. See remotes for the separately authorized hosted tools.",
   "registry_name": "com.agentgruvi/gruvi",
   "npm_package": "@agent-gruvi/gruvi-mcp-server",
-  "registry_url": "https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/2.1.0",
+  "registry_url": "https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/latest",
   "remotes": [
     {
       "type": "streamable-http",

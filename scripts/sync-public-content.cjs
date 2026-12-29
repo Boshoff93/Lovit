@@ -114,13 +114,14 @@ const guide = `# Gruvi: content distribution for agents
 Gruvi distributes finished videos to connected X, Instagram, TikTok, YouTube, Facebook and LinkedIn accounts. It also publishes image carousels to Instagram and TikTok and multi-photo posts to Facebook Pages. Use the dashboard manually, the hosted HTTPS API, or the local stdio MCP server. Gruvi does not generate the content.
 
 ${hostedMcp}## Read first
+- Plugin and client setup: https://github.com/Boshoff93/gruvi-plugin
 - API overview: https://agentgruvi.com/api
 - Searchable endpoint reference: https://agentgruvi.com/docs/api-reference
 - OpenAPI 3.1 contract: https://agentgruvi.com/openapi.json
 - MCP setup: https://agentgruvi.com/docs/agent-integration
 - Platform rules and delivery: https://agentgruvi.com/docs/social
 - Original publishing guides: https://agentgruvi.com/blog
-- Public MCP Registry: https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/2.1.0
+- Public MCP Registry: https://registry.modelcontextprotocol.io/v0.1/servers/com.agentgruvi%2Fgruvi/versions/latest
 
 ## Authentication and setup
 1. Sign in at https://agentgruvi.com and verify your email.
