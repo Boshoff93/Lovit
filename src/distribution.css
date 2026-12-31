@@ -642,35 +642,111 @@
   font-size: 14px;
   padding-top: 20px;
 }
+.gd-auth-dialog .gd-auth-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 20px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.gd-auth-dialog .gd-auth-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+  color: #aab4c2;
+  background: #ffffff06;
+}
+.gd-auth-dialog .gd-auth-close:hover { color: #fff; background: #ffffff10; }
+.gd-auth-dialog .gd-auth-content { padding: 0 24px 24px; }
 .gd-auth-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-block: 5px;
+  gap: 16px;
+  padding-block: 0;
 }
 .gd-auth-form .MuiInputLabel-root.Mui-focused:not(.Mui-error) {
   color: #fff;
 }
-.gd-auth-form > p {
-  font-size: 11px;
+.gd-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 4px;
+  color: #a3b1bf;
+  font-size: 12px;
+  line-height: 20px;
+}
+.gd-auth-divider::before, .gd-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ffffff14;
+}
+.gd-auth-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+.gd-auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+  margin: 0;
+  color: #a3b1bf;
+  font-size: 13px;
+  line-height: 20px;
+}
+.gd-auth-switch .MuiButton-root {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.gd-auth-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.gd-auth-legal {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff14;
   text-align: center;
+}
+.gd-auth-legal p {
+  font-size: 12px;
+  line-height: 20px;
   color: #a3b1bf;
   margin: 0;
 }
-.gd-auth-form > a {
-  text-align: center;
-  font-size: 12px;
-  color: #71e4dc;
-}
-.gd-auth-form a {
+.gd-auth-legal a { white-space: nowrap; }
+.gd-auth-dialog a {
   color: #71e4dc;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.gd-auth-form a:hover {
+.gd-auth-dialog a:hover {
   color: #b2fff1;
 }
-.gd-auth-form a:focus-visible {
+.gd-auth-dialog a:focus-visible {
   outline: 2px solid #71e4dc;
   outline-offset: 3px;
 }

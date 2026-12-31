@@ -9,6 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
+import CloseIcon from "@mui/icons-material/Close";
 import { useAuth } from "../hooks/useAuth";
 
 export default function DistributionAuthDialog({
@@ -131,6 +132,7 @@ export default function DistributionAuthDialog({
   };
   return (
     <Dialog
+      className="gd-auth-dialog"
       open={open}
       onClose={busy ? undefined : onClose}
       maxWidth="xs"
@@ -139,30 +141,33 @@ export default function DistributionAuthDialog({
       PaperProps={{
         sx: {
           bgcolor: "#171e25",
-          borderRadius: 3,
+          borderRadius: "24px",
           border: "1px solid #ffffff18",
+          margin: "16px",
+          width: "calc(100% - 32px)",
+          maxHeight: "calc(100dvh - 32px)",
         },
       }}
     >
-      <DialogTitle id="distribution-auth-title" sx={{ pr: 6 }}>
-        {signup ? "Create your Gruvi account" : "Welcome to Gruvi"}
+      <DialogTitle id="distribution-auth-title" className="gd-auth-title">
+        <span>{signup ? "Create your Gruvi account" : "Welcome to Gruvi"}</span>
         <IconButton
           aria-label="Close sign in"
           onClick={onClose}
           disabled={busy}
-          sx={{ position: "absolute", right: 12, top: 12 }}
+          className="gd-auth-close"
         >
-          ×
+          <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
-      <DialogContent>
+      <DialogContent className="gd-auth-content">
         <form onSubmit={submit} className="gd-auth-form">
           {error && <Alert severity="error">{error}</Alert>}
           {success && <Alert severity="success">{success}</Alert>}
           <Button variant="outlined" onClick={google} disabled={busy}>
             Continue with Google
           </Button>
-          <p>or continue with email</p>
+          <div className="gd-auth-divider"><span>or continue with email</span></div>
           {signup && (
             <TextField
               label="Your name"
@@ -208,22 +213,28 @@ export default function DistributionAuthDialog({
           >
             {busy ? "Please wait..." : signup ? "Create account" : "Sign in"}
           </Button>
-          <Button
-            onClick={() => {
-              setSignup(!signup);
-              setError("");
-            }}
-            disabled={busy}
-          >
-            {signup
-              ? "Already have an account? Sign in"
-              : "New here? Create an account"}
-          </Button>
+        </form>
+        <div className="gd-auth-secondary">
+          <p className="gd-auth-switch">
+            <span>{signup ? "Already have an account?" : "New to Gruvi?"}</span>
+            <Button
+              type="button"
+              onClick={() => {
+                setSignup(!signup);
+                setError("");
+              }}
+              disabled={busy}
+            >
+              {signup ? "Sign in" : "Create an account"}
+            </Button>
+          </p>
           {!signup && (
-            <Link to="/reset-password-request" onClick={onClose}>
+            <Link className="gd-auth-reset" to="/reset-password-request" onClick={onClose}>
               Forgot your password?
             </Link>
           )}
+        </div>
+        <footer className="gd-auth-legal">
           <p>
             By continuing, you agree to the{" "}
             <Link to="/terms" onClick={onClose}>
@@ -235,7 +246,7 @@ export default function DistributionAuthDialog({
             </Link>
             .
           </p>
-        </form>
+        </footer>
       </DialogContent>
     </Dialog>
   );
