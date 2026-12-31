@@ -1,4 +1,5 @@
 import { createTheme, Theme } from '@mui/material/styles';
+import ScrollFadeSurface from './ScrollFadeSurface';
 
 export function createWorkspaceTheme(base: Theme): Theme {
   const paper = { backgroundColor: '#171e28 !important', backgroundImage: 'none !important', boxShadow: 'none' };
@@ -12,7 +13,7 @@ export function createWorkspaceTheme(base: Theme): Theme {
       MuiPaper: { styleOverrides: { root: paper } },
       MuiCard: { styleOverrides: { root: paper } },
       MuiDrawer: { styleOverrides: { paper: { ...paper, backgroundColor: '#111720 !important' } } },
-      MuiMenu: { styleOverrides: { paper } },
+      MuiMenu: { defaultProps: { slotProps: { paper: { component: ScrollFadeSurface } } }, styleOverrides: { paper } },
       MuiDialog: { styleOverrides: { paper } },
       MuiChip: { styleOverrides: { root: { borderRadius: 8, fontWeight: 500 } } },
       MuiInputLabel: { styleOverrides: { root: { color: '#aab4c2' } } },

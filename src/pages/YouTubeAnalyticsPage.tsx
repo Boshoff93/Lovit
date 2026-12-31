@@ -1,3 +1,4 @@
+import ScrollFade from '../components/ScrollFade';
 import { VideoActivitySkeleton, VideoAnalyticsSkeleton } from "../components/AnalyticsSkeleton";
 import AnalyticsWorkspaceHeader, { useAnalyticsAccount } from '../components/AnalyticsWorkspaceHeader';
 import AnalyticsMetricCard from '../components/AnalyticsMetricCard';
@@ -265,19 +266,11 @@ const WeekCalendar: React.FC<WeekCalendarProps> = ({ videos }) => {
             </Box>
 
             {day.videos.length > 0 ? (
-              <Box sx={{
-                display: 'flex',
-                gap: 1,
-                overflowX: 'auto',
-                flex: 1,
-                pb: 0.5,
-                '&::-webkit-scrollbar': { height: 4 },
-                '&::-webkit-scrollbar-thumb': { background: 'rgba(255,255,255,0.1)', borderRadius: 2 },
-              }}>
+              <ScrollFade axis="horizontal" label="Recent videos" className="gd-analytics-post-scroll">
                 {day.videos.map(video => (
                   <PostCard key={video.id} video={video} />
                 ))}
-              </Box>
+              </ScrollFade>
             ) : (
               <Typography sx={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.2)', pt: 0.5 }}>
                 No uploads

@@ -26,6 +26,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import { useLocation } from 'react-router-dom';
+import ScrollFade from './ScrollFade';
 
 // Gradient colors for each navigation group
 const gradients = {
@@ -193,7 +194,7 @@ const SidebarContent = memo<SidebarContentProps>(({
       </Box>
 
       {/* Scrollable content area */}
-      <Box sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+      <ScrollFade label="Workspace navigation" className="gd-sidebar-scroll">
         {/* CREATE Section */}
         <Typography
           variant="caption"
@@ -690,7 +691,7 @@ const SidebarContent = memo<SidebarContentProps>(({
             </ListItemButton>
           </ListItem>
         </List>
-      </Box>
+      </ScrollFade>
 
       {/* Footer Links - matches GlobalAudioPlayer height */}
       <Box sx={{
@@ -800,7 +801,7 @@ const CollapsedSidebarContent = memo<CollapsedSidebarContentProps>(({
       </Box>
 
       {/* Icons List */}
-      <Box sx={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', width: '100%' }}>
+      <ScrollFade label="Workspace navigation" className="gd-sidebar-scroll">
         <List sx={{ px: 1 }}>
           {allItems.map((item, index) => {
             const Icon = item.icon;
@@ -875,7 +876,7 @@ const CollapsedSidebarContent = memo<CollapsedSidebarContentProps>(({
             </ListItemButton>
           </ListItem>
         </List>
-      </Box>
+      </ScrollFade>
     </Box>
   );
 });

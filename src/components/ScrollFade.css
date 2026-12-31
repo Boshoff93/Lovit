@@ -1,0 +1,11 @@
+.gd-scroll-view { min-width: 0; min-height: 0; scrollbar-width: thin; scrollbar-color: #526173 transparent; scroll-padding: 12px; }
+.gd-scroll-view.is-vertical { overflow-y: auto; overflow-x: hidden; }
+.gd-scroll-view.is-horizontal { overflow-x: auto; overflow-y: hidden; }
+.gd-scroll-view:focus-visible { outline: 2px solid #80baff; outline-offset: 3px; border-radius: 8px; }
+.gd-scroll-content { min-width: 0; }
+.gd-scroll-view.is-horizontal > .gd-scroll-content { width: max-content; min-width: 100%; }
+.gd-sidebar-scroll { flex: 1; }
+.gd-scroll-surface-start, .gd-scroll-surface-end { display: block; position: sticky; height: 24px; width: 100%; z-index: 1; pointer-events: none; opacity: 0; }
+.gd-scroll-surface-start { top: 0; margin-bottom: -24px; background: linear-gradient(to bottom, #171e28, transparent); }
+.gd-scroll-surface-end { bottom: 0; margin-top: -24px; background: linear-gradient(to top, #171e28, transparent); }
+.gd-scroll-surface[data-scroll-start=true] > .gd-scroll-surface-start, .gd-scroll-surface[data-scroll-end=true] > .gd-scroll-surface-end { opacity: 1; }

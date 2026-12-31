@@ -9,6 +9,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import AnalyticsRefreshButton from './AnalyticsRefreshButton';
+import ScrollFade from './ScrollFade';
 import { platformNames } from '../config/publishing';
 import { AnalyticsAccount, analyticsPlatforms } from '../utils/analyticsSnapshot';
 
@@ -40,7 +41,7 @@ export default function AnalyticsWorkspaceHeader({ platform, accounts, accountId
 }) {
   const available = accounts.filter(a => a.platform === platform), selected = available.find(a => a.accountId === accountId);
   const connected = accounts.filter(a => analyticsPlatforms.includes(a.platform)).length;
-  const channelNav = useRef<HTMLElement>(null);
+  const channelNav = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const nav = channelNav.current;
     if (!nav) return;
@@ -58,7 +59,7 @@ export default function AnalyticsWorkspaceHeader({ platform, accounts, accountId
     <header className="gd-analytics-title"><span className={`gd-analytics-platform-mark is-${platform || 'all'}`} aria-hidden="true"><AnalyticsPlatformIcon platform={platform || 'all'}/></span><div><h1>{platform ? `${platformNames[platform]} analytics` : 'Analytics'}</h1><p>{platform ? 'Choose an account, explore its performance and see what is working.' : 'Your connected channels, together. Open any account for a closer look.'}</p></div></header>
     <section className="gd-analytics-workspace-controls" aria-label="Analytics workspace">
       <div className="gd-analytics-controls-heading"><span>Channels</span><span className="gd-analytics-connection-count"><LinkRoundedIcon aria-hidden="true"/>{loading ? 'Loading accounts' : `${connected} connected ${connected === 1 ? 'account' : 'accounts'}`}</span></div>
-      <nav ref={channelNav} className="gd-analytics-platform-nav" aria-label="Analytics channels"><Link to="/analytics" aria-current={!platform ? 'page' : undefined}><BarChartRoundedIcon/>Overview</Link>{analyticsPlatforms.map(p => <Link key={p} to={`/analytics/${p}`} aria-current={platform === p ? 'page' : undefined}><AnalyticsPlatformIcon platform={p}/>{platformNames[p]}</Link>)}</nav>
+      <ScrollFade viewportRef={channelNav} axis="horizontal" label="Scroll analytics channels" className="gd-analytics-channel-scroll"><nav className="gd-analytics-platform-nav" aria-label="Analytics channels"><Link to="/analytics" aria-current={!platform ? 'page' : undefined}><BarChartRoundedIcon/>Overview</Link>{analyticsPlatforms.map(p => <Link key={p} to={`/analytics/${p}`} aria-current={platform === p ? 'page' : undefined}><AnalyticsPlatformIcon platform={p}/>{platformNames[p]}</Link>)}</nav></ScrollFade>
       {platform && <div className="gd-analytics-toolbar">
         <div className="gd-analytics-account-field"><span id="analytics-account-label" className="gd-analytics-control-label">Connected account</span><Select labelId="analytics-account-label" id="analytics-account" value={accountId} displayEmpty disabled={loading || !available.length} onChange={e => onAccountChange?.(e.target.value)} renderValue={() => <span className="gd-analytics-account-option"><AnalyticsAvatar account={selected}/><span><strong>{selected ? analyticsAccountName(selected) : loading ? 'Loading accounts...' : 'No connected accounts'}</strong>{selected?.username && selected.username !== analyticsAccountName(selected) && <small>{selected.username}</small>}</span></span>} MenuProps={{PaperProps:{className:'gd-analytics-account-menu'}}}>
           {!available.length && <MenuItem value="">{loading ? 'Loading accounts...' : 'No connected accounts'}</MenuItem>}

@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import useScrollFade from '../hooks/useScrollFade';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -60,70 +61,10 @@ const ScrollableList: React.FC<{ children: React.ReactNode; maxHeight?: string }
   maxHeight = '300px'
 }) => {
   const listRef = useRef<HTMLUListElement>(null);
-  const [showTopGradient, setShowTopGradient] = useState(false);
-  const [showBottomGradient, setShowBottomGradient] = useState(true);
-
-  const handleScroll = useCallback(() => {
-    if (listRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = listRef.current;
-      setShowTopGradient(scrollTop > 10);
-      setShowBottomGradient(scrollTop + clientHeight < scrollHeight - 10);
-    }
-  }, []);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (list) {
-      list.addEventListener('scroll', handleScroll);
-      handleScroll();
-      return () => list.removeEventListener('scroll', handleScroll);
-    }
-  }, [handleScroll]);
-
-  return (
-    <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-      {/* Top gradient */}
-      <Box sx={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: 32,
-        background: 'linear-gradient(to bottom, rgba(20,20,24,1) 0%, rgba(20,20,24,0.8) 50%, rgba(20,20,24,0) 100%)',
-        pointerEvents: 'none',
-        zIndex: 1,
-        opacity: showTopGradient ? 1 : 0,
-        transition: 'opacity 0.2s ease',
-      }} />
-      <List
-        ref={listRef}
-        sx={{
-          py: 0.5,
-          maxHeight,
-          overflowY: 'auto',
-          // Hide scrollbar but keep functionality
-          '&::-webkit-scrollbar': { width: 0, background: 'transparent' },
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-        }}
-      >
-        {children}
-      </List>
-      {/* Bottom gradient */}
-      <Box sx={{
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: 32,
-        background: 'linear-gradient(to top, rgba(20,20,24,1) 0%, rgba(20,20,24,0.8) 50%, rgba(20,20,24,0) 100%)',
-        pointerEvents: 'none',
-        zIndex: 1,
-        opacity: showBottomGradient ? 1 : 0,
-        transition: 'opacity 0.2s ease',
-      }} />
-    </Box>
-  );
+  const fade = useScrollFade(listRef);
+  return <List ref={listRef} sx={{ py: 0.5, maxHeight, overflowY: 'auto', scrollbarWidth: 'thin', ...fade.style }}>
+    {children}
+  </List>;
 };
 
 const StyledDropdown: React.FC<StyledDropdownProps> = ({

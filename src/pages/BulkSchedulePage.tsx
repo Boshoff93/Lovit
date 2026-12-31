@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Button, Checkbox, TextField } from "@mui/material";
+import { Alert, Button, TextField } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store/store";
@@ -9,6 +9,7 @@ import {
   useGetUserVideosQuery,
 } from "../store/apiSlice";
 import DestinationPicker from "../components/DestinationPicker";
+import VideoLibraryPicker from "../components/VideoLibraryPicker";
 import WorkspaceSkeleton from "../components/WorkspaceSkeleton";
 import WorkspaceNotice from "../components/WorkspaceNotice";
 import PublishingPaywall from "../components/PublishingPaywall";
@@ -182,34 +183,22 @@ export default function BulkSchedulePage() {
           ) : library.isLoading ? (
             <WorkspaceSkeleton label="Loading videos" rows={3} />
           ) : videos.length ? (
-            <div className="gd-bulk-videos">
-              {videos.map((v) => (
-                <label key={v.videoId} className="gd-bulk-video">
-                  <Checkbox
-                    disabled={
-                      busy ||
-                      !!results ||
-                      (!rows[v.videoId] && Object.keys(rows).length >= 20)
-                    }
-                    checked={!!rows[v.videoId]}
-                    onChange={(e) =>
-                      setRows((current) => {
-                        const next = { ...current };
-                        if (e.target.checked)
-                          next[v.videoId] = {
-                            title: v.title || v.songTitle || "Untitled video",
-                            description: "",
-                            time: "",
-                          };
-                        else delete next[v.videoId];
-                        return next;
-                      })
-                    }
-                  />
-                  <span>{v.title || v.songTitle || v.videoId}</span>
-                </label>
-              ))}
-            </div>
+            <VideoLibraryPicker
+              videos={videos}
+              selectedIds={Object.keys(rows)}
+              disabled={busy || !!results}
+              onToggle={(video, checked) => setRows((current) => {
+                const next = { ...current };
+                if (checked) {
+                  next[video.videoId] = {
+                    title: video.title || video.songTitle || "Untitled video",
+                    description: "",
+                    time: "",
+                  };
+                } else delete next[video.videoId];
+                return next;
+              })}
+            />
           ) : null}
           {!library.isError && !library.isLoading && !videos.length && (
             <p>No finished videos yet. Upload your first batch above.</p>
