@@ -7,6 +7,7 @@ import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { platformNames } from '../config/publishing';
+import { publishingAccounts } from '../utils/socialAccounts';
 
 interface Destination {
   accountId: string;
@@ -44,10 +45,10 @@ export default function DestinationPicker({ accounts, selectedIds, disabled, onT
 }) {
   return (
     <div className="gd-destination-list" role="group" aria-label="Publishing destinations">
-      {accounts.map(account => {
+      {publishingAccounts(accounts).map(account => {
         const checked = selectedIds.includes(account.accountId);
         const platform = platformNames[account.platform] || account.platform;
-        const name = account.accountName || (account.username ? `@${account.username.replace(/^@/, '')}` : account.accountId);
+        const name = account.accountName || (account.username ? `@${account.username.replace(/^@/, '')}` : 'Connected account');
         return (
           <label key={account.accountId} className={`gd-destination-option${checked ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`}>
             <input

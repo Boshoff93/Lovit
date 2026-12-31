@@ -5,6 +5,7 @@ import { logout } from './authSlice';
 import { shouldClearSession } from '../utils/sessionErrors';
 import { AnalyticsAccount, SnapshotRow, loadAnalyticsSnapshot } from '../utils/analyticsSnapshot';
 import { ScheduleOverview, summarizeSchedule } from '../utils/dashboardSchedule';
+import { socialAccountResponse, SocialAccount } from '../utils/socialAccounts';
 
 // TikTok Analytics types
 export interface TikTokVideo {
@@ -359,10 +360,11 @@ export const apiSlice = createApi({
       providesTags: ['SocialConnections', 'TikTokSummary', 'YouTubeSummary'],
     }),
     getSocialAccounts: builder.query<
-      { threadsEnabled?: boolean; accounts: Array<{ accountId: string; platform: string; accountName?: string; username?: string; avatarUrl?: string; connectedAt?: string }> },
+      { threadsEnabled?: boolean; accounts: SocialAccount[] },
       { userId: string }
     >({
       query: ({ userId }) => `/api/gruvi/social-accounts?userId=${userId}`,
+      transformResponse: socialAccountResponse,
       providesTags: ['SocialConnections'],
     }),
 
