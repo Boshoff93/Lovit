@@ -95,3 +95,22 @@ test("unavailable reviews fail closed", async () => {
     screen.queryByRole("button", { name: /publish/i }),
   ).not.toBeInTheDocument();
 });
+
+test("TikTok Direct Post shows the audience, AI and both brand choices before approval", async () => {
+  mockPost.mockResolvedValueOnce({ data: { post: {
+    title: "Story", caption: "Our tutorial", kind: "video", platform: "tiktok", accountId: "tt",
+    madeWithAi: true,
+    tiktokSettings: { postMode: "direct", privacyLevel: "PUBLIC_TO_EVERYONE", brandOrganic: true },
+  } } }).mockResolvedValueOnce({ data: { status: "accepted" } });
+  load("review");
+  expect(await screen.findByText("TikTok Direct Post · Public")).toBeInTheDocument();
+  expect(screen.getByText("AI disclosure on")).toBeInTheDocument();
+  expect(screen.getByText("Own brand on")).toBeInTheDocument();
+  expect(screen.getByText("Paid partnership off")).toBeInTheDocument();
+  expect(screen.queryByText("Send draft to TikTok")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", {name: "Approve TikTok Direct Post"}));
+  await screen.findByText(/Gruvi accepted/);
+  expect(mockPost.mock.calls[1][1]).toEqual({
+    id, decision: "approve", propose: false, reviewedTikTokPrivacy: "PUBLIC_TO_EVERYONE",
+  });
+});

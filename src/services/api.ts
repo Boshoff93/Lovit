@@ -286,6 +286,7 @@ export const videosApi = {
       allowComment: boolean;
       allowDuet: boolean;
       allowStitch: boolean;
+      isAigc?: boolean;
       discloseContent: boolean;
       brandOrganic: boolean;
       brandedContent: boolean;
@@ -374,6 +375,7 @@ export const tiktokApi = {
     allowComment: boolean;
     allowDuet: boolean;
     allowStitch: boolean;
+    isAigc?: boolean;
     discloseContent: boolean;
     brandOrganic: boolean;
     brandedContent: boolean;
@@ -570,6 +572,7 @@ export const scheduledPostsApi = {
       allowComment: boolean;
       allowDuet: boolean;
       allowStitch: boolean;
+      isAigc?: boolean;
       discloseContent: boolean;
       brandOrganic: boolean;
       brandedContent: boolean;

@@ -21,7 +21,20 @@ type Details = {
     scheduledTime?: string;
     platform: string;
     accountId: string;
+    madeWithAi?: boolean;
+    tiktokSettings?: {
+      postMode: "direct";
+      privacyLevel: string;
+      brandOrganic?: boolean;
+      brandedContent?: boolean;
+    };
   };
+};
+const audiences: Record<string, string> = {
+  SELF_ONLY: "Only me",
+  PUBLIC_TO_EVERYONE: "Public",
+  MUTUAL_FOLLOW_FRIENDS: "Friends",
+  FOLLOWER_OF_CREATOR: "Followers",
 };
 const outcomes: Record<string, string> = {
   accepted: "Gruvi accepted the post. Check delivery before sharing a link.",
@@ -66,7 +79,12 @@ export function AgentApproval({ kind, id }: { kind: string; id: string }) {
     if (busy || !details) return;
     setBusy(true);
     try {
-      const { data } = await api.post(path, { id, decision, propose });
+      const { data } = await api.post(path, {
+        id, decision, propose,
+        ...(decision === "approve" && post?.tiktokSettings && {
+          reviewedTikTokPrivacy: post.tiktokSettings.privacyLevel,
+        }),
+      });
       if (connect) {
         const next = new URL(data.redirect),
           expected = new URL(details.redirect!);
@@ -198,10 +216,21 @@ export function AgentApproval({ kind, id }: { kind: string; id: string }) {
                   </p>
                   <Alert severity="info">
                     {post.platform === "tiktok"
-                      ? "TikTok receives a draft in your inbox."
+                      ? post.tiktokSettings
+                        ? <>
+                            <strong>TikTok Direct Post · {audiences[post.tiktokSettings.privacyLevel]}</strong>
+                            <div>Comments, Duet and Stitch off</div>
+                            <div>Own brand {post.tiktokSettings.brandOrganic ? "on" : "off"}</div>
+                            <div>Paid partnership {post.tiktokSettings.brandedContent ? "on" : "off"}</div>
+                          </>
+                        : "TikTok receives an inbox draft. Add any AI label in TikTok before posting."
                       : post.platform === "youtube"
                         ? "This upload will be private on YouTube."
                         : "This post can be public."}
+                    {post.kind === "video" && (post.tiktokSettings ||
+                      ["youtube", "facebook", "instagram", "threads"].includes(post.platform)) && (
+                      <div>AI disclosure {post.madeWithAi ? "on" : "off"}</div>
+                    )}
                   </Alert>
                 </>
               )
@@ -232,7 +261,7 @@ export function AgentApproval({ kind, id }: { kind: string; id: string }) {
                     : post?.scheduledTime
                       ? "Approve schedule"
                       : post?.platform === "tiktok"
-                        ? "Send draft to TikTok"
+                        ? post.tiktokSettings ? "Approve TikTok Direct Post" : "Send draft to TikTok"
                         : post?.platform === "youtube"
                           ? "Upload privately"
                           : "Approve and publish"}

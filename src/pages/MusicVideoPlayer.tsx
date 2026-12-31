@@ -232,6 +232,7 @@ const MusicVideoPlayer: React.FC = () => {
   const [tiktokAllowComment, setTiktokAllowComment] = useState(false); // Unchecked by default
   const [tiktokAllowDuet, setTiktokAllowDuet] = useState(false); // Unchecked by default
   const [tiktokAllowStitch, setTiktokAllowStitch] = useState(false); // Unchecked by default
+  const [tiktokAi, setTiktokAi] = useState(false);
   const [tiktokDiscloseContent, setTiktokDiscloseContent] = useState(false); // Commercial content toggle
   const [tiktokBrandOrganic, setTiktokBrandOrganic] = useState(false); // "Your brand" option
   const [tiktokBrandedContent, setTiktokBrandedContent] = useState(false); // "Branded content" option
@@ -995,6 +996,7 @@ const MusicVideoPlayer: React.FC = () => {
         allowComment: tiktokAllowComment,
         allowDuet: tiktokAllowDuet,
         allowStitch: tiktokAllowStitch,
+        ...(tiktokPostMode === 'direct' && { isAigc: tiktokAi }),
         discloseContent: tiktokDiscloseContent,
         brandOrganic: tiktokBrandOrganic,
         brandedContent: tiktokBrandedContent,
@@ -3086,6 +3088,15 @@ const MusicVideoPlayer: React.FC = () => {
                 />
               </Box>
 
+              {tiktokPostMode === 'direct' ? (
+                <FormControlLabel
+                  control={<Switch checked={tiktokAi} onChange={(_, on) => setTiktokAi(on)} />}
+                  label="Label this video as AI-generated on TikTok"
+                />
+              ) : (
+                <Typography variant="body2">Add any required AI label in TikTok before posting this draft.</Typography>
+              )}
+
               {/* Commercial Content Disclosure */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: tiktokDiscloseContent ? 1.5 : 0, ml: -1 }}>
                 <Switch
@@ -3858,6 +3869,7 @@ const MusicVideoPlayer: React.FC = () => {
                               allowComment: tiktokAllowComment,
                               allowDuet: tiktokAllowDuet,
                               allowStitch: tiktokAllowStitch,
+                              ...(tiktokPostMode === 'direct' && { isAigc: tiktokAi }),
                               discloseContent: tiktokDiscloseContent,
                               brandOrganic: tiktokBrandOrganic,
                               brandedContent: tiktokBrandedContent,
@@ -3966,6 +3978,7 @@ const MusicVideoPlayer: React.FC = () => {
                             allowComment: tiktokAllowComment,
                             allowDuet: tiktokAllowDuet,
                             allowStitch: tiktokAllowStitch,
+                            ...(tiktokPostMode === 'direct' && { isAigc: tiktokAi }),
                             discloseContent: tiktokDiscloseContent,
                             brandOrganic: tiktokBrandOrganic,
                             brandedContent: tiktokBrandedContent,

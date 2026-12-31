@@ -42,7 +42,7 @@ export default function PostComposerPage() {
   const [videoId, setVideoId] = useState(params.get("videoId") || "");
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
-  const [threadsAi, setThreadsAi] = useState(false);
+  const [aiLabels, setAiLabels] = useState<Record<string, boolean>>({});
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [thumbnail, setThumbnail] = useState("");
@@ -57,7 +57,6 @@ export default function PostComposerPage() {
   const [tiktokMode, setTiktokMode] = useState<"draft" | "direct">("draft");
   const [privacy, setPrivacy] = useState("SELF_ONLY");
   const [allowComment, setAllowComment] = useState(false);
-  const [disclose, setDisclose] = useState(false);
   const [ownBrand, setOwnBrand] = useState(false);
   const [paidBrand, setPaidBrand] = useState(false);
   const selected = (accounts.data?.accounts || []).filter((a) =>
@@ -144,7 +143,7 @@ export default function PostComposerPage() {
             allowComment,
             allowDuet: false,
             allowStitch: false,
-            discloseContent: disclose,
+            discloseContent: ownBrand || paidBrand,
             brandOrganic: ownBrand,
             brandedContent: paidBrand,
           }
@@ -153,7 +152,8 @@ export default function PostComposerPage() {
         platform: a.platform,
         accountId: a.accountId,
         accountName: a.accountName || a.username,
-        ...(a.platform === "threads" && { madeWithAi: threadsAi }),
+        ...(aiLabels[a.accountId] && (a.platform !== "tiktok" || tiktokMode === "direct") &&
+          { madeWithAi: true }),
       }));
       submitting = true;
       if (mode === "schedule") {
@@ -372,12 +372,15 @@ export default function PostComposerPage() {
                   </Link>
                 </>
               )}
-              {hasThreads && (
+              {selected.filter(a => ["youtube", "threads", "instagram", "facebook"].includes(a.platform) ||
+                (a.platform === "tiktok" && tiktokMode === "direct")).map(a => (
                 <FormControlLabel
-                  control={<Checkbox checked={threadsAi} onChange={e => setThreadsAi(e.target.checked)} disabled={busy} />}
-                  label="Label this video as AI-generated on Threads"
+                  key={a.accountId}
+                  control={<Checkbox checked={!!aiLabels[a.accountId]} disabled={busy}
+                    onChange={(_, checked) => setAiLabels(prev => ({ ...prev, [a.accountId]: checked }))} />}
+                  label={`Label as AI-generated on ${a.platform} · ${a.accountName || a.username || a.accountId}`}
                 />
-              )}
+              ))}
               {hasTikTok && (
                 <div className="gd-form">
                   <TextField
@@ -418,15 +421,9 @@ export default function PostComposerPage() {
                     }
                     label="Allow TikTok comments"
                   />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={disclose}
-                        onChange={(_, v) => setDisclose(v)}
-                      />
-                    }
-                    label="Disclose AI-generated content"
-                  />
+                  {tiktokMode === "draft" && (
+                    <p className="gd-quiet">Add any required AI label in TikTok before posting this draft.</p>
+                  )}
                   <FormControlLabel
                     control={
                       <Checkbox

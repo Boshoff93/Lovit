@@ -76,11 +76,16 @@
               "tiktok",
               "youtube",
               "facebook",
-              "linkedin"
+              "linkedin",
+              "threads"
             ]
           },
           "accountId": {
             "type": "string"
+          },
+          "madeWithAi": {
+            "type": "boolean",
+            "description": "AI disclosure for this video destination. Supports TikTok Direct Post, YouTube, Instagram Reels, portrait Facebook Reels and Threads. Label TikTok inbox drafts in TikTok."
           }
         },
         "required": [
@@ -326,12 +331,17 @@
                           "instagram",
                           "facebook",
                           "linkedin",
-                          "twitter"
+                          "twitter",
+                          "threads"
                         ]
                       },
                       "accountId": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "madeWithAi": {
+                        "type": "boolean",
+                        "description": "AI disclosure for this video destination. Supports TikTok Direct Post, YouTube, Instagram Reels, portrait Facebook Reels and Threads. Label TikTok inbox drafts in TikTok."
                       }
                     }
                   }
@@ -357,7 +367,10 @@
                   }
                 },
                 "tiktokSettings": {
-                  "$ref": "#/components/schemas/TikTokSettings"
+                  "$ref": "#/components/schemas/TikTokVideoSettings"
+                },
+                "youtubeSettings": {
+                  "$ref": "#/components/schemas/YouTubeSettings"
                 }
               }
             }
@@ -695,6 +708,62 @@
                 }
               }
             }
+          }
+        }
+      },
+      "TikTokVideoSettings": {
+        "type": "object",
+        "properties": {
+          "postMode": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "direct"
+            ],
+            "default": "draft"
+          },
+          "privacyLevel": {
+            "type": "string"
+          },
+          "allowComment": {
+            "type": "boolean"
+          },
+          "allowDuet": {
+            "type": "boolean"
+          },
+          "allowStitch": {
+            "type": "boolean"
+          },
+          "discloseContent": {
+            "type": "boolean",
+            "description": "Commercial disclosure only. This does not apply the AI label."
+          },
+          "brandOrganic": {
+            "type": "boolean"
+          },
+          "brandedContent": {
+            "type": "boolean"
+          },
+          "isAigc": {
+            "type": "boolean",
+            "description": "Direct Post AI disclosure for TikTok accounts on this video. Must agree with any explicit madeWithAi choice."
+          }
+        }
+      },
+      "YouTubeSettings": {
+        "type": "object",
+        "properties": {
+          "privacyStatus": {
+            "type": "string",
+            "enum": [
+              "private",
+              "unlisted",
+              "public"
+            ]
+          },
+          "containsSyntheticMedia": {
+            "type": "boolean",
+            "description": "Disclose realistic altered or synthetic video. Must agree with any explicit madeWithAi choice."
           }
         }
       }
@@ -1452,7 +1521,10 @@
                     }
                   },
                   "tiktokSettings": {
-                    "$ref": "#/components/schemas/TikTokSettings"
+                    "$ref": "#/components/schemas/TikTokVideoSettings"
+                  },
+                  "youtubeSettings": {
+                    "$ref": "#/components/schemas/YouTubeSettings"
                   }
                 },
                 "required": [
@@ -1570,7 +1642,7 @@
                     }
                   },
                   "tiktokSettings": {
-                    "$ref": "#/components/schemas/TikTokSettings"
+                    "$ref": "#/components/schemas/TikTokVideoSettings"
                   },
                   "videoId": {
                     "type": "string",
@@ -1593,6 +1665,9 @@
                     "maxLength": 100,
                     "pattern": "^[A-Za-z0-9_-]+$",
                     "description": "A stable ID for this logical schedule. Reuse it with an unchanged body after an uncertain response."
+                  },
+                  "youtubeSettings": {
+                    "$ref": "#/components/schemas/YouTubeSettings"
                   }
                 },
                 "required": [
